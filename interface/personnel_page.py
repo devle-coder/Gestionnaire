@@ -20,6 +20,19 @@ class PersonnelPage(QWidget):
         self.setWindowTitle("MainWindow")
         self.setFixedSize(800,600)
         self.stack = None
+        self.btn_choisir =\
+            self.ageEdit =\
+            self.BtnAjouter =\
+            self.user_description =\
+            self.nomEdit =\
+            self.metierEdit =\
+            self.salary =\
+            self.BtnAjouter = \
+            self.BtnRetour = \
+            self.prenomEdit=\
+            None
+
+
 
         self.setupUi()
         self.connexion()
@@ -56,7 +69,8 @@ class PersonnelPage(QWidget):
         self.ageEdit.setRange(0,50)
         self.ageEdit.setValue(0)
         self.metierEdit = QLineEdit()
-
+        self.salary = QSpinBox()
+        self.salary.setMaximum(1000000)
 
 
         self.BtnAjouter = QPushButton("Ajouter")
@@ -66,6 +80,7 @@ class PersonnelPage(QWidget):
         form.addRow("Prénom", self.prenomEdit)
         form.addRow("Âge", self.ageEdit)
         form.addRow("Métier", self.metierEdit)
+        form.addRow("Salaire", self.salary)
 
         main_layout.addLayout(form)
 
@@ -80,11 +95,11 @@ class PersonnelPage(QWidget):
         optionnel = QLabel("<p style='text-align:center'> Information Personnel  Optionnel !</p>".title())
         main_layout.addWidget(optionnel)
 
-        self.label_photo = QLabel("Aucune photo")
-        self.label_photo.setFixedSize(120, 120)
-        self.label_photo.setAlignment(Qt.AlignCenter)
-        self.label_photo.setStyleSheet("border: 1px solid gray; border-radius: 60px;")
-        main_layout.addWidget(self.label_photo)
+        self.user_description = QLabel("Aucune photo")
+        self.user_description.setFixedSize(120, 120)
+        self.user_description.setAlignment(Qt.AlignCenter)
+        self.user_description.setStyleSheet("border: 1px solid gray; border-radius: 60px;")
+        main_layout.addWidget(self.user_description)
 
         self.btn_choisir = QPushButton("Changer la photo")
         self.btn_choisir.setMaximumSize(QtCore.QSize(150, 150))
@@ -107,7 +122,8 @@ class PersonnelPage(QWidget):
         prenom = self.prenomEdit.text()
         age = self.ageEdit.value()
         metier = self.metierEdit.text()
-        eleve = Personnels(nom, prenom, age, metier)
+        salaire = self.salary.value()
+        eleve = Personnels(nom, prenom, age, metier, salaire)
         try:
             service.save_personel(eleve)
             QMessageBox.information(self, 'Ajouter', 'Ajouté')
@@ -118,8 +134,9 @@ class PersonnelPage(QWidget):
         self.prenomEdit.clear()
         self.ageEdit.setValue(0)
         self.metierEdit.clear()
+        self.salary.clear()
         self.user_description.clear()
-        self.label_photo.clear()
+        self.user_description.clear()
         return
 
 
@@ -137,7 +154,7 @@ class PersonnelPage(QWidget):
                 pixmap = QPixmap(chemin_fichier).scaled(
                     120, 120, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
                 )
-                self.label_photo.setPixmap(pixmap)
+                self.user_description.setPixmap(pixmap)
 
 
 
