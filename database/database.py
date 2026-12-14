@@ -32,20 +32,21 @@ class RepotStudents:
     def __init__(self, db: Database):
         self.db = db
 
-    def create_table(self):
-        query = """CREATE TABLE IF NOT exists Student (
-                    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                    nom TEXT,
-                    prenom TEXT,
-                    age INTEGER,
-                    metier TEXT,
-                    classe TEXT,
-                    image BLOB
-                    
-                    );
-    """
+    def __create_table__(self):
+        query = """
+                 CREATE TABLE IF NOT EXISTS Students (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 nom VARCHAR(100) NOT NULL,
+                 prenom VARCHAR(100) NOT NULL,
+                 age INTEGER not NULL,
+                 classe_id INTEGER NOT NULL,
+                 FOREIGN KEY (classe_id) REFERENCES classes(classe_id)
+         );
+        """
+
         with self.db as db:
             try:
+                db.conn.execute("""PRAGMA foreign_keys = ON;""")
                 db.conn.execute(query)
                 db.conn.commit()
                 return True
@@ -54,28 +55,25 @@ class RepotStudents:
 
 
 
+    def save_student(self,student, classe_id) :
+        infos = (student.nom, student.prenom, student.age, classe_id)
 
-    def save_student(self,student) :
-        data ={
-            'nom': student.nom,
-            'prenom': student.prenom,
-            'age': student.age,
-            'metier': student.metier,
-            'classe': student.classe,
-        }
         query = """
-                INSERT INTO Student (nom, prenom, age, metier, classe) VALUES (:nom, :prenom, :age, :metier, :classe)
+                INSERT INTO Students (nom, prenom, age, classe_id) VALUES (?,?,?,?)
         """
-        if self.create_table():
+        if self.__create_table__():
             with self.db as db:
-                db.conn.execute(query, data)
-                db.conn.commit()
-                return True
+                try:
+                    db.conn.execute(query, infos)
+                    db.conn.commit()
+                    return True
+                except Error as e:
+                    return str(e)
         return False
 
 
     def get_student_nom(self, nom : str):
-        query = """SELECT * FROM Student WHERE nom == ?
+        query = """SELECT * FROM Students WHERE nom == ?
          """
         with self.db as db:
             try:
@@ -87,7 +85,7 @@ class RepotStudents:
 
 
     def get_student_by_id(self, id : int):
-        query = f"""SELECT * FROM Student WHERE id == ?
+        query = f"""SELECT * FROM Students WHERE id == ?
                  """
         with self.db as db:
             try:
@@ -98,8 +96,8 @@ class RepotStudents:
 
     @property
     def get_all_students(self):
-        query = f"""SELECT * FROM Student"""
-        self.create_table()
+        query = f"""SELECT * FROM Students"""
+
         with self.db as db:
             try:
                 return db.conn.execute(query).fetchall()
@@ -108,7 +106,7 @@ class RepotStudents:
 
 
     def delete_student(self, id : int):
-        query = f"""DELETE FROM Student WHERE id == ?
+        query = f"""DELETE FROM Students WHERE id == ?
                          """
         with self.db as db:
             try:
@@ -126,19 +124,18 @@ class RepotProfs:
         self.db = db
 
 
-    def create_table(self):
-        query = """CREATE TABLE IF NOT exists Professeurs (
-                    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                    nom TEXT,
-                    prenom TEXT,
-                    age INTEGER,
-                    metier TEXT,
-                    matiere TEXT,
-                    classe TEXT
-                    );
+    def __create_table__(self):
+        query = """
+                    CREATE TABLE IF NOT EXISTS Professeurs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    nom VARCHAR(100) NOT NULL,
+                    prenom VARCHAR(100) NOT NULL,
+                    age INTEGER not NULL
+                );
     """
         with self.db as db:
             try:
+                db.conn.execute("""PRAGMA foreign_keys = ON;""")
                 db.conn.execute(query)
                 db.conn.commit()
                 return True
@@ -151,16 +148,13 @@ class RepotProfs:
         data ={
             'nom' : profs.nom,
             'prenom' : profs.prenom,
-            'age' : profs.age,
-            'metier' : profs.metier,
-            'matiere' : profs.matier,
-            'classe' : profs.classe
+            'age' : profs.age
         }
 
         query = """
-            INSERT INTO Professeurs (nom, prenom, age, metier, matiere, classe) VALUES (:nom, :prenom, :age, :metier, :matiere, :classe)
+            INSERT INTO Professeurs (nom, prenom, age) VALUES (:nom, :prenom, :age)
         """
-        if self.create_table():
+        if self.__create_table__():
             with self.db as db:
                 try:
                     db.conn.execute(query, data)
@@ -198,15 +192,13 @@ class RepotProfs:
     def get_all_profs(self) :
         query = """SELECT * FROM Professeurs
                         """
-        self.create_table()
+        self.__create_table__()
         with self.db as db:
             try:
                 data = db.conn.execute(query).fetchall()
                 return data
             except Error as e:
                 return str(e)
-
-
 
     def delete_prof_by_id(self, id) :
         query = f"""DELETE FROM Professeurs WHERE id == ?
@@ -220,6 +212,149 @@ class RepotProfs:
                 return str(e)
 
 
+class Classes:
+    __tablename__ = 'Classes'
+    def __init__(self, db : Database):
+        self.db = db
+
+    def __create_table__(self):
+        query = """
+        
+            CREATE TABLE IF NOT EXISTS classes (
+            classe_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            classe_name VARCHAR(100) NOT NULL,
+            capacity INTEGER
+            );
+
+                """
+
+        with self.db as db:
+            try:
+                db.conn.execute('PRAGMA foreign_keys = ON;')
+                db.conn.execute(query)
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def save_classe(self, clase, capatity):
+        query = """
+                INSERT INTO classes(classe_name, capacity) VALUES (?, ?)
+        """
+        self.__create_table__()
+        with self.db as db:
+            try:
+                db.conn.execute(query, (clase, capatity))
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def get_classe_id_by_nom(self, name : str) :
+        query = """SELECT classe_id FROM classes WHERE classe_name == ?"""
+        with self.db as db:
+            try:
+                return db.conn.execute(query, (name,)).fetchall()
+            except Error as e:
+                return str(e)
+
+    def get_all_classes(self) :
+        query = """SELECT classe_id, classe_name FROM classes"""
+        with self.db as db:
+            try:
+                return db.conn.execute(query).fetchall()
+            except Error as e:
+                return str(e)
+
+
+class Notes:
+    __tablename__ = 'notes'
+    def __init__(self, db : Database):
+        self.db = db
+
+    def __create_table__(self):
+        qury = """
+                    CREATE TABLE IF NOT EXISTS notes (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    subject_id integer,
+                    note REAL NOT NULL,
+                    student_id INTEGER not NULL,
+                    semester_id INTEGER NOT NULL,
+                    FOREIGN KEY (semester_id) REFERENCES semesters(id),
+                    FOREIGN KEY (student_id) REFERENCES student_id(id),
+                    FOREIGN KEY (subject_id) REFERENCES subjects(id)
+        );
+        
+           
+        
+        """
+        with self.db as db:
+            try:
+                db.conn.execute("""PRAGMA foreign_keys = ON;""")
+                db.conn.execute(qury)
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def save_note(self,subject_id, note, student_id, semester_id):
+        query = """
+        INSERT INTO notes (subject_id, note, student_id, semester_id) VALUES (?, ?, ?, ?)
+        """
+        if self.__create_table__():
+            with self.db as db:
+                try:
+                    db.conn.execute(query, (subject_id, note, student_id, semester_id))
+                    db.conn.commit()
+                    return True
+                except Error as e:
+                    return str(e)
+        return False
+
+
+class Matieres:
+    __tablename__ = 'matieres'
+    def __init__(self, db : Database):
+        self.db = db
+
+    def __create_table__(self):
+        query = """
+        
+             CREATE TABLE IF NOT EXISTS subjects (
+             id INTEGER PRIMARY KEY AUTOINCREMENT,
+             nom VARCHAR(100)
+        );
+        """
+        with self.db as db:
+            try:
+                db.conn.execute("""PRAGMA foreign_keys = ON;""")
+                db.conn.execute(query)
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def save_matiere(self,matiere_nom):
+        query = """
+                    INSERT INTO subjects(nom) VALUES (?)
+        """
+        self.__create_table__()
+        with self.db as db:
+            try:
+                db.conn.execute(query, (matiere_nom,))
+                db.conn.commit()
+                return True
+            except ValueError as e:
+                return str(e)
+
+    def get_all_matiere(self):
+        query = """SELECT id, nom FROM matieres"""
+        with self.db as db:
+            try:
+                return db.conn.execute(query).fetchall()
+            except Error as e:
+                return str(e)
+
 
 
 class RepotPersonnels:
@@ -227,13 +362,15 @@ class RepotPersonnels:
     def __init__(self, db : Database):
         self.db = db
 
-    def create_table(self):
+    def __create_table__(self):
         query = """CREATE TABLE IF NOT exists Personnels (
                     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                    nom TEXT,
-                    prenom TEXT,
-                    age INTEGER,
-                    metier TEXT
+                    nom TEXT NOT NULL,
+                    prenom TEXT NOT NULL,
+                    age INTEGER NOT NULL,
+                    metier TEXT NOT NULL,
+                    salaire REAL NOT NULL
+                    date_embauche datetime default (CURRENT_TIMESTAMP)
                     
                     );
     """
@@ -246,17 +383,11 @@ class RepotPersonnels:
                 return str(e)
 
     def save_person(self, person):
-        data ={
-            'nom' : person.nom,
-            'prenom' : person.prenom,
-            'age' : person.age,
-            'metier' : person.metier,
-
-        }
+        data =(person.nom, person.prenom, person.age, person.metier, person.salary)
         query = """
-                INSERT INTO Personnels (nom, prenom, age, metier) VALUES (:nom, :prenom, :age, :metier)        
+                INSERT INTO Personnels (nom, prenom, age, metier, salaire) VALUES (?, ?, ?, ?, ?)     
         """
-        self.create_table()
+        self.__create_table__()
         with self.db as db:
             try:
                 db.conn.execute(query, data)
@@ -288,7 +419,7 @@ class RepotPersonnels:
     def get_all_persons(self) :
         query = """SELECT * FROM Personnels 
                          """
-        self.create_table()
+        self.__create_table__()
         with self.db as db:
             try:
                 data = db.conn.execute(query).fetchall()
@@ -310,17 +441,110 @@ class RepotPersonnels:
 
 
 
+class RepotSemester:
+    __tablename__ = 'Semester'
+    def __init__(self, db: Database):
+        self.db = db
 
+    def __create_table__(self):
+        query = """
+                CREATE TABLE IF NOT EXISTS semesters (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code VARCHAR(50) not null,
+                libelle VARCHAR(50),
+                date_start datetime DEFAULT CURRENT_TIMESTAMP,
+                date_end datetime,
+                CHECK (date_end > date_start)
+                );
+           """
+        with self.db as db:
+            try:
+                db.conn.execute(query)
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def save_semester(self, code, libelle, date_end):
+        query = """
+        insert into semesters ( code, libelle, date_end) values (?,?,?)
+        """
+
+        self.__create_table__()
+        with self.db as db:
+            try:
+                db.conn.execute(query, (code, libelle, date_end))
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+
+class Profs_Subjects_Classes:
+    __tablename__ = 'Profs_subjects_classes'
+    def __init__(self, db: Database):
+        self.db = db
+
+    def __create_table__(self):
+        query = """
+                 CREATE TABLE IF NOT EXISTS profs_subjects_classes (
+                 prof_id INTEGER,
+                 subject_id INTEGER,
+                 classe_id INTEGER,
+                 PRIMARY KEY (prof_id, subject_id, classe_id),
+                 FOREIGN KEY (prof_id) REFERENCES profs(id),
+                 FOREIGN KEY (subject_id) REFERENCES subjects(id)
+                 FOREIGN KEY (classe_id) REFERENCES classes(id)
+);
+           """
+        with self.db as db:
+            try:
+                db.conn.execute(query)
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
+
+    def save_profs_subjects_classes(self, prof_id : int, subject_id : int, classe_id : int):
+        query = """
+        insert into profs_subjects_classes ( prof_id, subject_id, classe_id) values (?,?,?)
+        """
+
+        self.__create_table__()
+        with self.db as db:
+            try:
+                db.conn.execute(query, (prof_id, subject_id, classe_id))
+                db.conn.commit()
+                return True
+            except Error as e:
+                return str(e)
 
 
 
 if __name__ == '__main__':
     base =Database()
     repot_stn = RepotProfs(base)
+    p = RepotPersonnels(base)
+    # print(classes.save_note("Math", 12.9, 2))
+    # print(classes.save_note("Science", 10.34, 1))
+    # with base as db:
+    #     try:
+    #         base.conn.execute("DROP TABLE classes")
+    #         print("succefully drop table")
+    #     except Error as e:
+    #         print(str(e))
 
-    eleve = Professeurs(nom='sa',prenom='i',age=32, metier='L',classe='P', matier='Chimie')
-    eve = Professeurs(nom='sa', prenom='i', age=32, metier='L', classe='P', matier='Chimie')
-    eleve2 = Eleve(nom='ALI', prenom='ISSA', age=32, metier='L', classe='P')
-    per = Personnels(nom='sa',prenom='i',age=32, metier='L')
 
-    print(repot_stn.get_all_profs())
+    eleve = Personnels(nom='Ali',prenom='Ahmed',age=27, metier='nettoyeur', salary=45000)
+    eleve2 = Eleve(nom='ALI', prenom='ISSA', age=32)
+    """
+    (1, 10, 1, 1),
+    (2, 13.30, 3, 1),
+    (3, 18.30, 1, 1),
+    (2, 13.30, 3, 1),
+    (1, 20, 1, 2),
+    (2, 14.10, 3, 2),
+    (3, 12.12, 2, 2),
+    (2, 14.30, 2, 2)
+    """
+    print(p.save_person(eleve))
