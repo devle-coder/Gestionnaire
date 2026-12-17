@@ -108,7 +108,7 @@ class MainWindow(QWidget):
 
 
     @staticmethod
-    def creer_avatar_circulaire(chemin_image='../images/dark_img.jpeg', taille=100):
+    def creer_avatar_circulaire(chemin_image='/home/devle/Images/dark_img.jpeg', taille=100):
         source = QPixmap(chemin_image).scaled(
             taille, taille, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
         )

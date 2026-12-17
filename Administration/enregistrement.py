@@ -7,9 +7,8 @@ class ErreurPersonne(Exception):
 class Ecole(ABC):
 
     __class__ = "Ecole" 
-    def __init__(self, nom: str, prenom: str, age: int, metier: str, _id=None):
+    def __init__(self, nom: str, prenom: str, age: int, metier: str= "", _id=None):
         super().__init__()
-     
         self.id = _id
         self.nom = nom
         self.prenom = prenom
@@ -22,8 +21,7 @@ class Ecole(ABC):
             "id" : self.id,
             "nom" : self.nom,
             "prenom" : self.prenom,
-            "age" : self.age,
-            "métier" : self.metier,
+            "age" : self.age
         }
 
 

@@ -21,10 +21,10 @@ class ElevePage(QWidget):
         self.setWindowTitle("MainWindow")
         self.setFixedSize(800,600)
         self.stack = None
-
+        self.BtnAjouter = None
+        self.classeEdit = None
         self.setupUi()
         self.connexion()
-
 
     def setupUi(self):
         main_layout = QVBoxLayout(self)
@@ -58,19 +58,16 @@ class ElevePage(QWidget):
         self.ageEdit = QSpinBox()
         self.ageEdit.setRange(5,20)
         self.ageEdit.setValue(0)
-        self.metierEdit = QLineEdit()
-        self.metierEdit.setPlaceholderText("Métier")
         self.classeEdit = QComboBox()
-        self.classeEdit.addItems(["L1", "terminale", "L3", "L4"])
-        self.classeEdit.setCurrentIndex(2)
-        self.classeEdit.setFixedWidth(100)
-        self.classeEdit.setMinimumHeight(50)
+        self.classeEdit.addItems(self.get_all_classes())
+        self.classeEdit.setCurrentIndex(0)
+        self.classeEdit.setFixedWidth(150)
+        self.classeEdit.setMinimumHeight(45)
 
 
         form.addRow("Nom", self.nomEdit)
         form.addRow("Prénom", self.prenomEdit)
         form.addRow("Âge", self.ageEdit)
-        form.addRow("Métier", self.metierEdit)
         form.addRow("Classe", self.classeEdit)
 
         main_layout.addLayout(form)
@@ -107,11 +104,12 @@ class ElevePage(QWidget):
         nom = self.nomEdit.text()
         prenom = self.prenomEdit.text()
         age = self.ageEdit.value()
-        metier = self.metierEdit.text()
+
         classe = self.classeEdit.currentText()
-        eleve = Eleve(nom, prenom, age, metier, classe)
+        clase_id = self.get_classe_id(classe)
+        eleve = Eleve(nom, prenom, age)
         try:
-            service.save_student(eleve)
+            service.save_student(eleve, clase_id)
             QMessageBox.information(self, 'Ajouter', 'Ajouter')
         except Exception as e:
             QMessageBox.warning(self, "Erreur", str(e))
@@ -119,7 +117,7 @@ class ElevePage(QWidget):
         self.nomEdit.clear()
         self.prenomEdit.clear()
         self.ageEdit.clear()
-        self.metierEdit.clear()
+
         return
 
     def choisir_image(self):
@@ -136,6 +134,19 @@ class ElevePage(QWidget):
                     120, 120, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
                 )
                 self.label_photo.setPixmap(pixmap)
+
+
+    @staticmethod
+    def get_all_classes():
+        base = Service().get_classes()
+        return [i[1] for i in base]
+
+    @staticmethod
+    def get_classe_id(nom):
+        base = Service().get_classe_id_by_nom(nom)
+        if base:
+            return base[0]
+        return False
 
 
 

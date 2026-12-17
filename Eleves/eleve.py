@@ -6,9 +6,10 @@ class Eleve(Ecole):
 
     __tablename__ = 'Eleves'
 
-    def __init__(self, nom, prenom, age, metier, classe, id=None):
-        self.classe = classe
-        super().__init__(nom, prenom, age, metier,_id=id)
+    def __init__(self, nom, prenom, age, matricule:str, id=None):
+
+        super().__init__(nom, prenom, age,_id=id)
+        self.matricule = matricule
 
     def _nom(self):
         return f"Mon nom est: {super()._nom()}"
@@ -24,10 +25,7 @@ class Eleve(Ecole):
 
     def to_dict(self):
         data = super().to_dict()
-        data['metier'] = self.metier
-        data['classe'] = self.classe
-
-
+        data['matricule'] = self.matricule
 
         return data
     
@@ -35,7 +33,7 @@ class Eleve(Ecole):
         return super().__str__()
 
 if __name__ == '__main__':
-    eleve = Eleve('Ali', 'moussa', 23,'Etudiant' ,"Terminale")
+    eleve = Eleve('aljf', 'f', 32, 'lim')
     print(eleve.to_dict())
 
 

@@ -72,7 +72,7 @@ class PageSupprimePersonnel(QWidget):
             QMessageBox.information(self, 'Succès', 'Supprimé')
             self.apercu_des_users()
             return True
-        except Exception as e:
+        except Exception:
             QMessageBox.warning(self, 'Échouè', 'Échec veuillez sélectionné une personne ')
             return False
 

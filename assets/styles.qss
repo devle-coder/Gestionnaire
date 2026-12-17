@@ -454,7 +454,7 @@ QMessageBox QLabel {
 QLabel.logo-preview {
     border: 2px dashed #334155;
     border-radius: 12px;
-    background-color: #151E32;
+    background-color: #2b4580;
     color: #64748B;
 }
 

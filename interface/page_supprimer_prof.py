@@ -101,7 +101,7 @@ class PageSupprimeProfs(QWidget):
 if __name__ == "__main__":
 
     app = QApplication(sys.argv)
-    window = PageSupprimePersonnel()
+    window = PageSupprimeProfs()
     with open('../assets/styles.qss', 'r') as f:
         styles = f.read()
         app.setStyleSheet(styles)

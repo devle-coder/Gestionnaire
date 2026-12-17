@@ -51,26 +51,14 @@ class ProfPage(QWidget):
         self.ageEdit = QSpinBox()
         self.ageEdit.setRange(0, 60)
         self.ageEdit.setValue(0)
-        self.metierEdit = QLineEdit()
-        self.metierEdit.setPlaceholderText("Métier")
-        self.classeEdit = QComboBox()
-        self.matierEdit = QComboBox()
-        self.matierEdit.addItems(['Anglais', 'Math', 'Science', 'Physique'])
-        self.classeEdit.addItems(["L1", "terminale", "L3", "L4"])
-        self.matierEdit.setCurrentIndex(0)
-        self.classeEdit.setCurrentIndex(0)
-        self.matierEdit.setFixedWidth(100)
-        self.classeEdit.setFixedWidth(100)
+
 
         self.BtnAjouter = QPushButton("Ajouter")
 
         form.addRow("Nom", self.nomEdit)
         form.addRow("Prénom", self.prenomEdit)
         form.addRow("Âge", self.ageEdit)
-        form.addRow("Métier", self.metierEdit)
-        form.addRow("Classe", self.classeEdit)
         form.setSpacing(10)
-        form.addRow("Matière", self.matierEdit)
 
         main_layout.addLayout(form)
 
@@ -105,10 +93,8 @@ class ProfPage(QWidget):
         nom = self.nomEdit.text()
         prenom = self.prenomEdit.text()
         age = self.ageEdit.value()
-        metier = self.matierEdit.currentText()
-        classe = self.classeEdit.currentText()
-        matier = self.matierEdit.currentText()
-        prof = Professeurs(nom, prenom, age, metier, matier, classe)
+
+        prof = Professeurs(nom, prenom, age)
         try:
             service.save_tech(prof)
             QMessageBox.information(self, 'Ajouter', 'Ajouter')
@@ -118,9 +104,7 @@ class ProfPage(QWidget):
         self.nomEdit.clear()
         self.prenomEdit.clear()
         self.ageEdit.setValue(0)
-        self.metierEdit.clear()
-        self.classeEdit.setCurrentIndex(0)
-        self.matierEdit.setCurrentIndex(0)
+        self.label_photo.setText("Aucune photo")
         return
 
     def choisir_image(self):
@@ -137,6 +121,12 @@ class ProfPage(QWidget):
                     120, 120, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
                 )
                 self.label_photo.setPixmap(pixmap)
+
+    @staticmethod
+    def get_matieres():
+        mat = Service().get_matieres()
+        filte = [i[1] for i in mat]
+        return filte
 
 
 

@@ -40,6 +40,7 @@ class RepotStudents:
                  prenom VARCHAR(100) NOT NULL,
                  age INTEGER not NULL,
                  classe_id INTEGER NOT NULL,
+                 matricule VARCHAR(50) NOT NULL UNIQUE,
                  FOREIGN KEY (classe_id) REFERENCES classes(classe_id)
          );
         """
@@ -56,10 +57,10 @@ class RepotStudents:
 
 
     def save_student(self,student, classe_id) :
-        infos = (student.nom, student.prenom, student.age, classe_id)
+        infos = (student.nom, student.prenom, student.age, student.matricule , classe_id)
 
         query = """
-                INSERT INTO Students (nom, prenom, age, classe_id) VALUES (?,?,?,?)
+                INSERT INTO Students (nom, prenom, age, matricule, classe_id) VALUES (?,?,?,?,?)
         """
         if self.__create_table__():
             with self.db as db:
@@ -126,11 +127,13 @@ class RepotProfs:
 
     def __create_table__(self):
         query = """
-                    CREATE TABLE IF NOT EXISTS Professeurs (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    nom VARCHAR(100) NOT NULL,
-                    prenom VARCHAR(100) NOT NULL,
-                    age INTEGER not NULL
+                create table Professeurs(
+                    id INTEGER primary key autoincrement,
+                    nom VARCHAR(150) not null,
+                    prenom VARCHAR(150) not null,
+                    age INTEGER not null,
+                    matricule VARCHAR(30) NOT NULL UNIQUE 
+                    
                 );
     """
         with self.db as db:
@@ -258,6 +261,14 @@ class Classes:
             except Error as e:
                 return str(e)
 
+    def get_classe_nom_by_id(self, id : int) :
+        query = """SELECT classe_name FROM classes WHERE classe_id == ?"""
+        with self.db as db:
+            try:
+                return db.conn.execute(query, (id,)).fetchall()
+            except Error as e:
+                return str(e)
+
     def get_all_classes(self) :
         query = """SELECT classe_id, classe_name FROM classes"""
         with self.db as db:
@@ -281,8 +292,8 @@ class Notes:
                     student_id INTEGER not NULL,
                     semester_id INTEGER NOT NULL,
                     FOREIGN KEY (semester_id) REFERENCES semesters(id),
-                    FOREIGN KEY (student_id) REFERENCES student_id(id),
-                    FOREIGN KEY (subject_id) REFERENCES subjects(id)
+                    FOREIGN KEY (student_id) REFERENCES student_id(id) on delete cascade,
+                    FOREIGN KEY (subject_id) REFERENCES subjects(id) 
         );
         
            
@@ -348,7 +359,7 @@ class Matieres:
                 return str(e)
 
     def get_all_matiere(self):
-        query = """SELECT id, nom FROM matieres"""
+        query = """SELECT id, nom FROM subjects"""
         with self.db as db:
             try:
                 return db.conn.execute(query).fetchall()
@@ -520,11 +531,49 @@ class Profs_Subjects_Classes:
                 return str(e)
 
 
+class Views:
+    def __init__(self, db : Database):
+        self.db = db
+
+    def create_student_views(self):
+        query = """
+                create view if not exists student_view as
+                select s.id, s.nom, s.prenom, s.age, cl.classe_name from Students s
+                join classes cl on s.classe_id = cl.classe_id;
+                """
+        query1 = """
+                create view if not exists profs as
+                select *
+                from Professeurs
+                    join classes
+                    left join profs_subjects_classes 
+                    on profs.id = profs_subjects_classes.prof_id
+                    left join subjects
+                    on profs_subjects_classes.subject_id = subjects.id
+                ;
+            
+        """
+        with self.db as db:
+            try:
+                db.conn.execute(query)
+                db.conn.commit()
+            except Error as e:
+                return False
+    def get_student_table(self):
+        query = """
+        select * from student_view
+        """
+        with self.db as db:
+            try:
+                return db.conn.execute(query).fetchall()
+            except Error as e:
+                return False
+
 
 if __name__ == '__main__':
     base =Database()
-    repot_stn = RepotProfs(base)
-    p = RepotPersonnels(base)
+    repot_stn = RepotStudents(base)
+    p = Views(base)
     # print(classes.save_note("Math", 12.9, 2))
     # print(classes.save_note("Science", 10.34, 1))
     # with base as db:
@@ -536,7 +585,7 @@ if __name__ == '__main__':
 
 
     eleve = Personnels(nom='Ali',prenom='Ahmed',age=27, metier='nettoyeur', salary=45000)
-    eleve2 = Eleve(nom='ALI', prenom='ISSA', age=32)
+    eleve2 = Eleve('Diarra', 'ibrahim', 21, 'b1k2',1)
     """
     (1, 10, 1, 1),
     (2, 13.30, 3, 1),
@@ -547,4 +596,5 @@ if __name__ == '__main__':
     (3, 12.12, 2, 2),
     (2, 14.30, 2, 2)
     """
-    print(p.save_person(eleve))
+    print(p.get_student_table())
+    print(len([(4, 'Doura', 'Maiga', 14, 'Seconds'), (5, 'ALI', 'ISSA', 32, 'Terminal'), (6, 'mike', 'robber', 22, 'Terminal'), (7, 'kami', 'nice', 20, 'Terminal'), (8, 'kami', 'nice', 20, 'Terminal'), (9, 'kami', 'nice', 20, 'Seconds'), (10, 'rin', 'kagami', 19, 'Terminal'), (11, 'teste 1', 'teste 2', 19, 'Seconds'), (12, 'John', 'Doe', 20, 'Terminal'), (13, 'John', 'Doe', 20, 'Terminal'), (14, 'John', 'Doe', 20, 'Terminal'), (15, 'John', 'Doe', 20, 'Terminal'), (16, 'John', 'Doe', 20, 'Terminal'), (17, 'John', 'Doe', 20, 'Terminal'), (18, 'John', 'Doe', 20, 'Terminal'), (19, 'John', 'Doe', 20, 'Terminal'), (20, 'John', 'Doe', 20, 'Terminal'), (21, 'John', 'Doe', 20, 'Terminal'), (22, 'John', 'Doe', 20, 'Terminal'), (23, 'John', 'Doe', 20, 'Terminal'), (24, 'John', 'Doe', 20, 'Terminal'), (25, 'John', 'Doe', 20, 'Terminal'), (26, 'John', 'Doe', 20, 'Seconds'), (27, 'John', 'Doe', 20, 'Seconds'), (28, 'John', 'Doe', 20, 'Seconds'), (29, 'John', 'Doe', 20, 'Seconds'), (30, 'John', 'Doe', 20, 'Seconds'), (31, 'John', 'Doe', 20, 'Seconds'), (32, 'John', 'Doe', 20, 'Seconds'), (33, 'John', 'Doe', 20, 'Seconds'), (34, 'John', 'Doe', 20, 'Seconds'), (35, 'John', 'Doe', 20, 'Seconds'), (36, 'John', 'Doe', 20, 'Seconds'), (37, 'John', 'Doe', 20, 'Seconds'), (38, 'John', 'Doe', 20, 'Seconds'), (39, 'John', 'Doe', 20, 'Seconds'), (40, 'John', 'Doe', 20, 'Seconds'), (41, 'John', 'Doe', 20, 'Seconds'), (42, 'John', 'Doe', 20, 'Seconds'), (43, 'John', 'Doe', 20, 'Seconds'), (44, 'John', 'Doe', 20, 'Seconds'), (45, 'John', 'Doe', 20, 'Seconds')]))
