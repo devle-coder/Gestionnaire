@@ -18,6 +18,7 @@ class RecherchePage(QWidget):
         self.radio_perso = None
         self.champ_recherche = None
         self.listes_apercu = None
+        self.categorie = "Eleve"
 
 
 
@@ -57,6 +58,15 @@ class RecherchePage(QWidget):
         self.radio_prof = QRadioButton("Prof")
         self.radio_perso = QRadioButton("Person")
         self.radio_eleve.setChecked(True)
+
+        self.radio_groupe = QtWidgets.QButtonGroup()
+
+
+        self.radio_groupe.addButton(self.radio_eleve)
+        self.radio_groupe.addButton(self.radio_prof)
+        self.radio_groupe.addButton(self.radio_perso)
+
+
         for radio in (self.radio_eleve, self.radio_prof, self.radio_perso):
             radio.setMinimumHeight(36)
             filter_layout.addWidget(radio)
@@ -100,95 +110,113 @@ class RecherchePage(QWidget):
 
         return conteneur
 
-    def check_btn_clicked(self):
-        if self.radio_eleve.isChecked():
-            action = 'Eleve'
-            return action
-        elif self.radio_prof.isChecked():
-            action = 'Prof'
-            return action
-        elif self.radio_perso.isChecked():
-            action = 'Perso'
-            return action
+    def get_bt(self, bouton):
+        self.categorie = bouton.text()
+        self.deletelater(self.form)
+        self.filtrer_apercu(self.champ_recherche.text())
+        return self.categorie
 
-        return None
+    def utilisateurs_actifs(self):
+        service = Service()
+        if self.categorie == "Prof":
+            data = service.get_profs()
+        elif self.categorie == "Person":
+            data = service.get_personnels()
+        else:
+            data = service.get_eleves()
+        if not isinstance(data, list):
+            return []
+        return data
 
+    def fiche_par_id(self, user_id):
+        service = Service()
+        if self.categorie == "Prof":
+            return service.get_prof_by_id(int(user_id))
+        if self.categorie == "Person":
+            return service.get_personnel_by_id(int(user_id))
+        return service.get_eleve_by_id(int(user_id))
 
+    def nom_classe(self, classe_id):
+        try:
+            rows = Service().get_classe_nom_by_id(int(classe_id))
+        except (TypeError, ValueError):
+            return str(classe_id)
+        if rows and rows[0]:
+            valeur = rows[0]
+            return valeur[0] if isinstance(valeur, tuple) else str(valeur)
+        return str(classe_id)
+
+    def ligne_vers_champs(self, ligne):
+        if self.categorie == "Prof":
+            return [
+                ("ID", ligne[0]),
+                ("Nom", ligne[1]),
+                ("Prénom", ligne[2]),
+                ("Âge", ligne[3]),
+            ]
+        if self.categorie == "Person":
+            return [
+                ("ID", ligne[0]),
+                ("Nom", ligne[1]),
+                ("Prénom", ligne[2]),
+                ("Âge", ligne[3]),
+                ("Métier", ligne[4]),
+                ("Salaire", ligne[5]),
+            ]
+        classe = self.nom_classe(ligne[5]) if len(ligne) > 5 else ""
+        matricule = ligne[4] if len(ligne) > 4 else ""
+        return [
+            ("ID", ligne[0]),
+            ("Nom", ligne[1]),
+            ("Prénom", ligne[2]),
+            ("Âge", ligne[3]),
+            ("Matricule", matricule),
+            ("Classe", classe),
+        ]
 
     def connexion(self):
         self.BtnRetour.clicked.connect(self.retour_demande.emit)
         self.champ_recherche.textChanged.connect(self.filtrer_apercu)
         self.apercu_des_users()
         self.listes_apercu.itemClicked.connect(self.get_user_click)
+        self.radio_groupe.buttonClicked.connect(self.get_bt)
 
-
-
-    # ajouter les elements de l'aperçue
-    def apercu_des_users(self):
-        items = Service().get_eleves()
+    def remplir_liste(self, users):
         self.listes_apercu.clear()
-        for i in items:
-            text = f"ID: {i[0]}: {i[1]}  {i[2]}"
-            item = QtWidgets.QListWidgetItem(text)
-            item.setData(QtCore.Qt.UserRole, i[0])
-            self.listes_apercu.addItem(item)
-
-
-    def get_user_click(self, item):
-        user_click = item.data(QtCore.Qt.UserRole)
-        user_click = Service().get_eleve_by_id(int(user_click))
-
-        if user_click:
-            ID = user_click[0][0]
-            nom = user_click[0][1]
-            prenom = user_click[0][2]
-            age = user_click[0][3]
-            metier = user_click[0][4]
-
-            self.deletelater(self.form)
-            self.form.addRow("<b>ID</b>", QLabel(f"<b>{ID}</b>"))
-            self.form.addRow("<b>Nom</b>", QLabel(f"<b>{nom}</b>"))
-            self.form.addRow("<b>Prénom</b>", QLabel(f"<b>{prenom}</b>"))
-            self.form.addRow("<b>Âge</b>", QLabel(f"<b>{age}</b>"))
-            self.form.addRow("<b>Métier</b>", QLabel(f"<b>{metier}</b>"))
-
-
-
-
-
-    # Le filtrage du texte tapé
-    def filtrer_apercu(self, texte: str):
-        q = (texte or '').strip().lower()
-        users = Service()
-        users = users.get_eleves()
-        filtres = []
-        if not q:
-            filtres = users
-        else:
-            for i in users:
-                if q in str(i[1]).lower() or q in str(i[2]).lower() or q in str(i[0]):
-                    filtres.append(i)
-        self.listes_apercu.clear()
-        for user in filtres:
+        for user in users:
             text = f"ID: {user[0]}: {user[1]}  {user[2]}"
             item = QtWidgets.QListWidgetItem(text)
             item.setData(QtCore.Qt.UserRole, user[0])
             self.listes_apercu.addItem(item)
 
+    def apercu_des_users(self):
+        self.remplir_liste(self.utilisateurs_actifs())
 
+    def get_user_click(self, item):
+        user_id = item.data(QtCore.Qt.UserRole)
+        rows = self.fiche_par_id(user_id)
+        if not rows or isinstance(rows, str):
+            return
+
+        self.deletelater(self.form)
+        for libelle, valeur in self.ligne_vers_champs(rows[0]):
+            self.form.addRow(f"<b>{libelle}</b>", QLabel(f"<b>{valeur}</b>"))
+
+    def filtrer_apercu(self, texte: str):
+        q = (texte or '').strip().lower()
+        users = self.utilisateurs_actifs()
+        if q:
+            users = [
+                i for i in users
+                if q in str(i[1]).lower() or q in str(i[2]).lower() or q in str(i[0])
+            ]
+        self.remplir_liste(users)
 
     def deletelater(self, layout) -> None:
-        if layout is not None:
-            for i in reversed(range(self.form.count())):
-                item = self.form.itemAt(i)
-
-
-                widget = item.widget()
-                if widget is not None:
-                    widget.deleteLater()
-
-                elif item.layout() is not None:
-                    self.deleteLater()
+        if layout is None:
+            return
+        while layout.rowCount():
+            layout.removeRow(0)
 
 
 
