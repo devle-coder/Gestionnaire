@@ -17,16 +17,19 @@ from PySide6.QtWidgets import (QWidget, QApplication, QPushButton,
 class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("DASH")
+        self.setWindowTitle("Gestionnaire scolaire")
+        self.resize(1280, 820)
+        self.setMinimumSize(960, 640)
         self.setupUi()
         self.connextion()
 
     def setupUi(self):
-
-        sidebar = QVBoxLayout()
-        sidebar.setSpacing(16)
-        sidebar.setContentsMargins(0, 0, 0, 0)
-
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(224)
+        sidebar_layout = QVBoxLayout(sidebar)
+        sidebar_layout.setContentsMargins(16, 20, 16, 16)
+        sidebar_layout.setSpacing(10)
 
         self.btn_tableau = QPushButton("Tableau")
         self.btn_eleve = QPushButton("Élèves")
@@ -36,30 +39,30 @@ class MainWindow(QWidget):
         self.btn_supprimer = QPushButton("Supprimer")
         self.btn_supprimer.setObjectName('btn-sup')
 
-
         for b in (self.btn_tableau, self.btn_eleve, self.btn_prof, self.btn_personnel, self.btn_recherche_et_info):
-            b.setObjectName("Btn_affiche-primary")
+            b.setObjectName("nav-button")
+            b.setMinimumHeight(46)
 
         label_profile = QLabel()
         label_profile.setPixmap(self.creer_avatar_circulaire())
-        sidebar.addWidget(label_profile)
+        label_profile.setObjectName("profile-avatar")
+        label_profile.setAlignment(Qt.AlignCenter)
+        sidebar_layout.addWidget(label_profile, alignment=Qt.AlignHCenter)
 
-        user_nom = QLabel("<h1 style='color:rgba(255, 0, 20, 0.50)' >DOURA</h1>")
-
+        user_nom = QLabel("DOURA")
+        user_nom.setObjectName("profile-name")
         user_nom.setAlignment(Qt.AlignCenter)
-        sidebar.addWidget(user_nom)
-
-
-        sidebar.addWidget(self.btn_tableau)
-
-        sidebar.addWidget(self.btn_eleve)
-        sidebar.addWidget(self.btn_prof)
-        sidebar.addWidget(self.btn_personnel)
-
-        sidebar.addSpacing(10)
-        sidebar.addWidget(self.btn_recherche_et_info)
-        sidebar.addStretch()
-        sidebar.addWidget(self.btn_supprimer)
+        sidebar_layout.addWidget(user_nom)
+        sidebar_layout.addSpacing(22)
+        sidebar_layout.addWidget(self.btn_tableau)
+        sidebar_layout.addWidget(self.btn_eleve)
+        sidebar_layout.addWidget(self.btn_prof)
+        sidebar_layout.addWidget(self.btn_personnel)
+        sidebar_layout.addSpacing(8)
+        sidebar_layout.addWidget(self.btn_recherche_et_info)
+        sidebar_layout.addStretch()
+        self.btn_supprimer.setMinimumHeight(44)
+        sidebar_layout.addWidget(self.btn_supprimer)
 
 
         self.stack = QStackedWidget()
@@ -80,9 +83,9 @@ class MainWindow(QWidget):
         self.piles_page.addWidget(self.supprimer_page)
 
         main_layout = QHBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(5)
-        main_layout.addLayout(sidebar)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+        main_layout.addWidget(sidebar)
         main_layout.addWidget(self.stack)
 
         main_layout.setStretch(0, 0)

@@ -54,7 +54,22 @@ class Dashboard(QWidget):
         content_layout.setContentsMargins(10, 10, 10, 10)
         content_layout.setSpacing(14)
 
+        header_layout = QHBoxLayout()
+        title_block = QVBoxLayout()
+        page_title = QLabel("Tableau de bord")
+        page_title.setObjectName("page-title")
+        page_subtitle = QLabel("Vue d’ensemble des effectifs et des inscriptions.")
+        page_subtitle.setObjectName("page-subtitle")
+        title_block.addWidget(page_title)
+        title_block.addWidget(page_subtitle)
+        header_layout.addLayout(title_block)
+        header_layout.addStretch()
         self.btn = QPushButton("Rafraîchir")
+        self.btn.setObjectName("primary-button")
+        self.btn.setMinimumHeight(44)
+        header_layout.addWidget(self.btn)
+        content_layout.addLayout(header_layout)
+
         cards_layout = QHBoxLayout()
         cards_layout.setSpacing(12)
 
@@ -91,7 +106,6 @@ class Dashboard(QWidget):
         data_layout.setSpacing(12)
         overview_layout = QVBoxLayout()
         overview_layout.addWidget(self.apercu_infos("Aperçu"))
-        overview_layout.addWidget(self.btn)
         data_layout.addLayout(overview_layout)
         data_layout.addWidget(self.recherche_champ())
         content_layout.addLayout(data_layout)
@@ -189,6 +203,7 @@ class Dashboard(QWidget):
 
     def carte_des_infos(self, titre, valeur, description):
         card = QWidget()
+        card.setObjectName("stat-widget")
         card.setStyleSheet(
             "background-color: #151E32; border: 1px solid #334155; border-radius: 20px;"
         )
@@ -215,6 +230,7 @@ class Dashboard(QWidget):
 
     def apercu_infos(self, titre):
         card = QWidget()
+        card.setObjectName("content-card")
         card.setStyleSheet(
             "background-color: #151E32; border: 1px solid #334155; border-radius: 20px;"
         )
@@ -240,6 +256,7 @@ class Dashboard(QWidget):
 
     def recherche_champ(self):
         card = QWidget()
+        card.setObjectName("content-card")
         card.setStyleSheet(
             "background-color: #151E32; border: 1px solid #334155; border-radius: 20px;"
         )
@@ -250,6 +267,7 @@ class Dashboard(QWidget):
         self.champ_recherche = QLineEdit()
         self.champ_recherche.setPlaceholderText(f"Recherche..., Nom ou ID")
         self.champ_recherche.setStyleSheet("padding:6px; border-radius:8px; background-color:#0F1724; color:#F1F5F9;")
+        self.champ_recherche.setMinimumHeight(42)
 
         self.listes = QListWidget()
 

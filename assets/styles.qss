@@ -458,3 +458,143 @@ QLabel.logo-preview {
     color: #64748B;
 }
 
+/* ---------- Application layout ---------- */
+QWidget#sidebar {
+    background-color: #0B1220;
+    border-right: 1px solid #1E293B;
+}
+
+QLabel#profile-avatar {
+    background-color: #151E32;
+    border: 2px solid #334155;
+    border-radius: 50px;
+}
+
+QLabel#profile-name {
+    color: #E2E8F0;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 6px;
+}
+
+QPushButton#nav-button {
+    background-color: transparent;
+    color: #CBD5E1;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: left;
+}
+
+QPushButton#nav-button:hover {
+    background-color: #1E293B;
+    color: #FFFFFF;
+}
+
+QPushButton#nav-button:pressed {
+    background-color: #1D4ED8;
+}
+
+QWidget#form-card,
+QWidget#content-card,
+QFrame#filter-card {
+    background-color: #111C2E;
+    border: 1px solid #26364F;
+    border-radius: 16px;
+}
+
+QLabel#page-title {
+    color: #F8FAFC;
+    font-size: 26px;
+    font-weight: 700;
+    padding: 0;
+}
+
+QLabel#page-subtitle {
+    color: #94A3B8;
+    font-size: 13px;
+    padding: 2px 0 0;
+}
+
+QLabel#section-title {
+    color: #E2E8F0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+QPushButton#primary-button {
+    background-color: #2563EB;
+    border: 1px solid #3B82F6;
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QPushButton#primary-button:hover {
+    background-color: #1D4ED8;
+}
+
+QPushButton#secondary-button {
+    background-color: #172338;
+    color: #CBD5E1;
+    border-color: #334155;
+}
+
+QPushButton#secondary-button:hover {
+    background-color: #26364F;
+    color: #FFFFFF;
+}
+
+QLabel#photo-preview {
+    background-color: #0B1220;
+    color: #94A3B8;
+    border: 1px dashed #475569;
+    border-radius: 60px;
+}
+
+QLineEdit,
+QSpinBox,
+QComboBox {
+    min-height: 24px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #0B1220;
+    border: 1px solid #334155;
+}
+
+QLineEdit:focus,
+QSpinBox:focus,
+QComboBox:focus {
+    border: 1px solid #3B82F6;
+}
+
+QTextEdit {
+    background-color: #0B1220;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+QRadioButton {
+    color: #CBD5E1;
+    spacing: 8px;
+    padding: 4px 10px;
+}
+
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+}
+
+QListWidget#user_list {
+    background-color: #0B1220;
+    border: 1px solid #26364F;
+    border-radius: 10px;
+}
+
+QListWidget#user_list::item {
+    padding: 12px;
+    margin: 3px 0;
+    border-radius: 7px;
+}
+

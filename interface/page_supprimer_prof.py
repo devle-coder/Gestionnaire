@@ -10,8 +10,8 @@ from PySide6.QtWidgets import (QWidget, QPushButton,QLabel, QApplication,
 class PageSupprimeProfs(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("MainWindow")
-        self.setFixedSize(800,600)
+        self.setWindowTitle("Supprimer un professeur")
+        self.setMinimumSize(700, 540)
 
         self.setupUi()
         self.connexion()
@@ -19,39 +19,35 @@ class PageSupprimeProfs(QWidget):
 
     def setupUi(self):
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(5)
-
-        layout = QHBoxLayout()
-        title = QLabel("<h1>Profféseurs</h1>".title())
-
-        main_layout.addLayout(layout)
-
+        main_layout.setContentsMargins(28, 24, 28, 24)
+        main_layout.setSpacing(18)
+        header = QHBoxLayout()
         self.BtnRetour = QPushButton("Retour")
-        self.BtnRetour.setFixedWidth(100)
-        layout.addWidget(self.BtnRetour)
-        main_layout.stretch(0)
-        layout.addWidget(title, alignment=QtCore.Qt.AlignCenter)
-        main_layout.stretch(10)
-        form = QFormLayout()
-        form.setContentsMargins(5, 5, 5, 5)
-        form.setSpacing(5)
+        self.BtnRetour.setObjectName("secondary-button")
+        self.BtnRetour.setMinimumWidth(100)
+        header.addWidget(self.BtnRetour)
+        title = QLabel("Professeurs")
+        title.setObjectName("page-title")
+        header.addWidget(title)
+        header.addStretch()
+        main_layout.addLayout(header)
 
         self.champ_de_recherche = QLineEdit()
-        self.champ_de_recherche.setPlaceholderText("Récherche")
+        self.champ_de_recherche.setPlaceholderText("Rechercher un professeur par nom ou identifiant…")
+        self.champ_de_recherche.setMinimumHeight(44)
         self.btn_supprimer = QPushButton("Supprimer")
         self.btn_supprimer.setObjectName('btn-sup')
-
-
-        form.addRow("Récherche", self.champ_de_recherche)
-
-        main_layout.addLayout(form)
-
-
+        search_card = QWidget()
+        search_card.setObjectName("content-card")
+        search_layout = QVBoxLayout(search_card)
+        search_layout.setContentsMargins(18, 18, 18, 18)
+        search_layout.addWidget(self.champ_de_recherche)
         self.listes = QListWidget()
-        self.listes.setFocus()
-        main_layout.addWidget(self.listes)
-        main_layout.addWidget(self.btn_supprimer)
+        self.listes.setObjectName("user_list")
+        search_layout.addWidget(self.listes)
+        main_layout.addWidget(search_card, 1)
+        self.btn_supprimer.setMinimumHeight(46)
+        main_layout.addWidget(self.btn_supprimer, alignment=QtCore.Qt.AlignRight)
 
     def connexion(self):
         self.apercu_des_users()

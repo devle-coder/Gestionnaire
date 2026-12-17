@@ -22,91 +22,83 @@ class RecherchePage(QWidget):
 
 
         self.setWindowTitle("Recherche")
-        self.setGeometry(800, 400, 800, 400)
+        self.resize(1080, 700)
+        self.setMinimumSize(820, 560)
         self.setup_ui()
         self.connexion()
 
     def setup_ui(self):
         main_layout = QVBoxLayout(self)
-        layout_btn = QHBoxLayout()
-        main_layout.addLayout(layout_btn)
-
+        main_layout.setContentsMargins(32, 28, 32, 28)
+        main_layout.setSpacing(20)
+        header = QHBoxLayout()
         self.BtnRetour = QPushButton("Retour")
-        layout_btn.addWidget(self.BtnRetour)
+        self.BtnRetour.setObjectName("secondary-button")
+        self.BtnRetour.setMinimumWidth(100)
+        header.addWidget(self.BtnRetour)
+        title_block = QVBoxLayout()
+        title = QtWidgets.QLabel("Recherche")
+        title.setObjectName("page-title")
+        subtitle = QtWidgets.QLabel("Retrouvez rapidement une fiche et consultez ses informations.")
+        subtitle.setObjectName("page-subtitle")
+        title_block.addWidget(title)
+        title_block.addWidget(subtitle)
+        header.addLayout(title_block)
+        header.addStretch()
+        main_layout.addLayout(header)
 
-
-        # page = QWidget()
-
-        layout_radio = QVBoxLayout() # < page
-        layout_radio.setContentsMargins(16, 16, 16, 16)
-        layout_radio.setSpacing(12)
-        st = """background-color: #298E75FF; border: 3px solid #334155; border-radius: 5px, 5px;"""
+        filter_card = QtWidgets.QFrame()
+        filter_card.setObjectName("filter-card")
+        filter_layout = QHBoxLayout(filter_card)
+        filter_layout.setContentsMargins(18, 14, 18, 14)
+        filter_layout.setSpacing(12)
+        filter_label = QtWidgets.QLabel("Catégorie")
+        filter_label.setObjectName("section-title")
+        filter_layout.addWidget(filter_label)
 
         self.radio_eleve = QRadioButton("Eleve")
-        self.radio_eleve.setStyleSheet(st)
         self.radio_prof = QRadioButton("Prof")
-        self.radio_prof.setStyleSheet(st)
         self.radio_perso = QRadioButton("Person")
-        self.radio_perso.setStyleSheet(st)
         self.radio_eleve.setChecked(True)
-
-        # radio_group = QButtonGroup(page)
-        #
-        # radio_group.addButton(self.radio_eleve)
-        # radio_group.addButton(self.radio_prof)
-        # radio_group.addButton(self.radio_perso)
-
-        layout_btn.addWidget(self.radio_eleve)
-        layout_btn.addWidget(self.radio_prof)
-        layout_btn.addWidget(self.radio_perso)
-
-
-
-        main_layout.addStretch()
+        for radio in (self.radio_eleve, self.radio_prof, self.radio_perso):
+            radio.setMinimumHeight(36)
+            filter_layout.addWidget(radio)
+        filter_layout.addStretch()
+        main_layout.addWidget(filter_card)
 
         layout_champ = QHBoxLayout()
-
+        layout_champ.setSpacing(18)
         layout_champ.addWidget(self.recherche_champ())
         layout_champ.addWidget(self.affichageInfo())
-        main_layout.addLayout(layout_champ)
+        main_layout.addLayout(layout_champ, 1)
 
     def recherche_champ(self):
         card = QWidget()
-        card.setStyleSheet(
-            "background-color: #151E32; border: 1px solid #334155; border-radius: 20px;"
-        )
+        card.setObjectName("content-card")
         layout = QVBoxLayout(card)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
 
         self.champ_recherche = QLineEdit()
-        self.champ_recherche.setPlaceholderText(f"Recherche..., Nom ou ID")
-        self.champ_recherche.setStyleSheet("padding:6px; border-radius:8px; background-color:#0F1724; color:#F1F5F9;")
+        self.champ_recherche.setPlaceholderText("Rechercher par nom ou identifiant…")
+        self.champ_recherche.setMinimumHeight(44)
 
         self.listes_apercu = QListWidget()
-
-
-        self.listes_apercu.setStyleSheet("font-size: 20px; font-weight: 700; color: B2F6A1;")
-        layout.addWidget(self.champ_recherche)
-
+        self.listes_apercu.setObjectName("user_list")
         layout.addWidget(self.listes_apercu)
-        layout.addStretch()
+        layout.insertWidget(0, self.champ_recherche)
         return card
 
     def affichageInfo(self):
 
         conteneur = QtWidgets.QFrame()
-
-        conteneur.setMinimumHeight(300)
-        conteneur.setMinimumWidth(300)
-        conteneur.setStyleSheet(
-            "background-color: #151E32; border: 1px solid #334155; border-radius: 20px;"
-        )
-        conteneur.setContentsMargins(QtCore.QMargins(10, 10, 10, 10))
+        conteneur.setObjectName("content-card")
 
         layout = QVBoxLayout(conteneur)
-
+        layout.setContentsMargins(24, 24, 24, 24)
         self.form = QtWidgets.QFormLayout()
-
-
+        self.form.setHorizontalSpacing(20)
+        self.form.setVerticalSpacing(14)
         layout.addLayout(self.form)
 
         return conteneur

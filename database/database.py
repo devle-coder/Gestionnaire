@@ -117,6 +117,15 @@ class RepotStudents:
             except Error as e:
                 return str(e)
 
+    def get_matricule(self):
+        query = f"""SELECT matricule FROM Students"""
+        with self.db as db:
+            try:
+                return db.conn.execute(query).fetchall()
+            except Error as e:
+                return str(e)
+
+
 
 class RepotProfs:
     __tablename__ = 'Professeurs'
@@ -541,18 +550,7 @@ class Views:
                 select s.id, s.nom, s.prenom, s.age, cl.classe_name from Students s
                 join classes cl on s.classe_id = cl.classe_id;
                 """
-        query1 = """
-                create view if not exists profs as
-                select *
-                from Professeurs
-                    join classes
-                    left join profs_subjects_classes 
-                    on profs.id = profs_subjects_classes.prof_id
-                    left join subjects
-                    on profs_subjects_classes.subject_id = subjects.id
-                ;
-            
-        """
+
         with self.db as db:
             try:
                 db.conn.execute(query)

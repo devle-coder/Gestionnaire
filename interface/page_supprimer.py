@@ -15,15 +15,18 @@ class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Suppression")
+        self.resize(1100, 740)
+        self.setMinimumSize(900, 600)
         self.setupUi()
         self.connextion()
 
     def setupUi(self):
 
-        sidebar = QHBoxLayout()
-        sidebar.setSpacing(16)
-        sidebar.setContentsMargins(0, 0, 0, 0)
-
+        sidebar = QFrame()
+        sidebar.setObjectName("filter-card")
+        sidebar_layout = QHBoxLayout(sidebar)
+        sidebar_layout.setContentsMargins(16, 12, 16, 12)
+        sidebar_layout.setSpacing(12)
 
         self.btn_eleve = QPushButton("Élèves")
         self.btn_prof = QPushButton("Prof")
@@ -34,12 +37,11 @@ class MainWindow(QWidget):
 
 
         for b in (self.btn_eleve, self.btn_prof, self.btn_personnel):
-            b.setObjectName("Btn_affiche-primary")
-
-
-        sidebar.addWidget(self.btn_eleve)
-        sidebar.addWidget(self.btn_prof)
-        sidebar.addWidget(self.btn_personnel)
+            b.setObjectName("nav-button")
+            b.setMinimumHeight(42)
+        sidebar_layout.addWidget(self.btn_eleve)
+        sidebar_layout.addWidget(self.btn_prof)
+        sidebar_layout.addWidget(self.btn_personnel)
 
         self.stack = QStackedWidget()
         self.piles_page = self.stack
@@ -53,13 +55,10 @@ class MainWindow(QWidget):
         self.piles_page.addWidget(self.personnel_page)
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(5)
-
-        main_layout.addLayout(sidebar)
+        main_layout.setContentsMargins(28, 24, 28, 24)
+        main_layout.setSpacing(18)
+        main_layout.addWidget(sidebar)
         main_layout.addWidget(self.stack)
-
-        main_layout.setStretch(0, 0)
         main_layout.setStretch(1, 1)
 
     def connextion(self):

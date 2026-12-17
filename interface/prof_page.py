@@ -16,72 +16,87 @@ class ProfPage(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Prof Page")
-        self.setFixedSize(800, 800)
+        self.setWindowTitle("Inscription d'un professeur")
+        self.setMinimumSize(720, 600)
         self.setupUi()
         self.connexion()
 
     def setupUi(self):
         main_layout = QVBoxLayout(self)
-
-
-        layout = QHBoxLayout()
-        title = QLabel("<h1>Inscription de prof</h1>".title())
-
-        main_layout.addLayout(layout)
-
+        main_layout.setContentsMargins(32, 28, 32, 28)
+        main_layout.setSpacing(20)
+        header = QHBoxLayout()
         self.BtnRetour = QPushButton("Retour")
-        self.BtnRetour.setFixedWidth(100)
-        layout.addWidget(self.BtnRetour)
+        self.BtnRetour.setObjectName("secondary-button")
+        self.BtnRetour.setMinimumWidth(100)
+        header.addWidget(self.BtnRetour, alignment=QtCore.Qt.AlignLeft)
+        title_block = QVBoxLayout()
+        title = QLabel("Inscription d’un professeur")
+        title.setObjectName("page-title")
+        subtitle = QLabel("Renseignez les informations du professeur.")
+        subtitle.setObjectName("page-subtitle")
+        title_block.addWidget(title)
+        title_block.addWidget(subtitle)
+        header.addLayout(title_block)
+        header.addStretch()
+        main_layout.addLayout(header)
 
-        layout.addWidget(title, alignment=QtCore.Qt.AlignCenter)
-
-
+        form_card = QWidget()
+        form_card.setObjectName("form-card")
         form = QFormLayout()
-
-        form.setContentsMargins(5, 5, 5, 5)
-        form.setSpacing(5)
+        form.setContentsMargins(24, 24, 24, 24)
+        form.setHorizontalSpacing(24)
+        form.setVerticalSpacing(16)
+        form.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
 
         self.nomEdit = QLineEdit()
-
-
         self.nomEdit.setPlaceholderText("Nom")
         self.prenomEdit = QLineEdit()
-        self.prenomEdit.setPlaceholderText("Prenom")
+        self.prenomEdit.setPlaceholderText("Prénom")
         self.ageEdit = QSpinBox()
         self.ageEdit.setRange(0, 60)
         self.ageEdit.setValue(0)
 
 
         self.BtnAjouter = QPushButton("Ajouter")
-
+        for field in (self.nomEdit, self.prenomEdit, self.ageEdit):
+            field.setMinimumHeight(42)
         form.addRow("Nom", self.nomEdit)
         form.addRow("Prénom", self.prenomEdit)
         form.addRow("Âge", self.ageEdit)
-        form.setSpacing(10)
-
-        main_layout.addLayout(form)
+        form_card.setLayout(form)
+        main_layout.addWidget(form_card)
 
         # le layout pour les params optionnel
-        Layout = QHBoxLayout()
-
+        optional_card = QWidget()
+        optional_card.setObjectName("form-card")
+        optional_layout = QVBoxLayout(optional_card)
+        optional_layout.setContentsMargins(24, 20, 24, 20)
+        optional_layout.setSpacing(14)
         user_description = QTextEdit()
-        user_description.setPlaceholderText('Déscription')
-
-        optionnel = QLabel("<p style='text-align:center' >Optionnel<p>")
-        main_layout.addWidget(optionnel)
+        user_description.setPlaceholderText("Description (facultatif)")
+        user_description.setMinimumHeight(105)
+        optionnel = QLabel("Informations complémentaires (facultatif)")
+        optionnel.setObjectName("section-title")
+        optional_layout.addWidget(optionnel)
+        optional_fields = QHBoxLayout()
+        optional_fields.setSpacing(24)
         self.label_photo = QLabel("Aucune photo")
         self.label_photo.setFixedSize(120, 120)
         self.label_photo.setAlignment(Qt.AlignCenter)
-        self.label_photo.setStyleSheet("border: 1px solid gray; border-radius: 60px;")
-        main_layout.addWidget(self.label_photo)
-
+        self.label_photo.setObjectName("photo-preview")
         self.btn_choisir = QPushButton("Changer la photo")
-        self.btn_choisir.setMaximumSize(QtCore.QSize(150, 150))
-        main_layout.addWidget(self.btn_choisir)
-        Layout.addWidget(user_description)
-        main_layout.addLayout(Layout)
-        main_layout.addWidget(self.BtnAjouter)
+        photo_layout = QVBoxLayout()
+        photo_layout.addWidget(self.label_photo, alignment=Qt.AlignCenter)
+        photo_layout.addWidget(self.btn_choisir)
+        optional_fields.addLayout(photo_layout)
+        optional_fields.addWidget(user_description, 1)
+        optional_layout.addLayout(optional_fields)
+        main_layout.addWidget(optional_card)
+        main_layout.addStretch(1)
+        self.BtnAjouter.setObjectName("primary-button")
+        self.BtnAjouter.setMinimumHeight(48)
+        main_layout.addWidget(self.BtnAjouter, alignment=Qt.AlignRight)
 
     def connexion(self):
         self.BtnRetour.clicked.connect(self.retour_demande.emit)

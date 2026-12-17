@@ -6,7 +6,7 @@ class Eleve(Ecole):
 
     __tablename__ = 'Eleves'
 
-    def __init__(self, nom, prenom, age, matricule:str, id=None):
+    def __init__(self, nom, prenom, age, matricule=None, id=None):
 
         super().__init__(nom, prenom, age,_id=id)
         self.matricule = matricule
@@ -19,18 +19,14 @@ class Eleve(Ecole):
     
     def get_age(self):
         return f"Mon get_age est: {super().get_age}"
-    
-    def metier(self):
-        return f"Métier: {super().metier()}"
 
     def to_dict(self):
         data = super().to_dict()
         data['matricule'] = self.matricule
-
         return data
     
     def __str__(self):
-        return super().__str__()
+        return f"{super().__str__()} {self.matricule}"
 
 if __name__ == '__main__':
     eleve = Eleve('aljf', 'f', 32, 'lim')
